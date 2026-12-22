@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Обложка • Одетта (4 языка)</title>
+<style>
+  body { margin:0; padding:18px; background:#09101f; color:#f7f2e7; font-family:Georgia,serif; display:flex; flex-direction:column; align-items:center; gap:12px; }
+  .langs { display:flex; gap:8px; flex-wrap:wrap; justify-content:center; }
+  .lbtn { background:#132240; color:#d9bc75; border:1px solid #8c7032; padding:8px 14px; border-radius:6px; cursor:pointer; font-family:Georgia,serif; font-size:14px; }
+  .lbtn.active { background:#c9a654; color:#0e1a30; font-weight:bold; }
+  .btn { background:linear-gradient(135deg,#b8923a,#e6c670); color:#0e1a30; border:none; padding:13px 24px; border-radius:8px; font-weight:bold; font-size:15px; cursor:pointer; font-family:Georgia,serif; }
+  canvas { width:290px; height:464px; border-radius:6px; box-shadow:0 12px 36px rgba(0,0,0,0.7); }
+</style>
+</head>
+<body>
+
+<div class="langs">
+  <button class="lbtn active" onclick="setLang('ru', this)">Русский</button>
+  <button class="lbtn" onclick="setLang('en', this)">English</button>
+  <button class="lbtn" onclick="setLang('fr', this)">Français</button>
+  <button class="lbtn" onclick="setLang('he', this)">עברית (Иврит)</button>
+</div>
+
+<button class="btn" id="dl">Скачать обложку JPG (1600 × 2560)</button>
+<canvas id="c" width="1600" height="2560"></canvas>
+
+<script>
+const data = {
+  ru: {
+    author: 'M A R T A   V A K H T I N A',
+    title: 'О Д Е Т Т А',
+    sub1: 'Несломленная грация и зрение души.',
+    sub2: 'Философское эссе о свете, верности и тишине',
+    file: 'Odetta_Cover_RU.jpg',
+    fontTitle: 'bold 116px Georgia, serif',
+    fontSub: 'italic 43px Georgia, serif'
+  },
+  en: {
+    author: 'M A R T A   V A K H T I N A',
+    title: 'O D E T T E',
+    sub1: 'Unbroken Grace and the Sight of the Soul.',
+    sub2: 'A Philosophical Essay on Light, Fidelity, and Silence',
+    file: 'Odette_Cover_EN.jpg',
+    fontTitle: 'bold 116px Georgia, serif',
+    fontSub: 'italic 43px Georgia, serif'
+  },
+  fr: {
+    author: 'M A R T A   V A K H T I N A',
+    title: 'O D E T T E',
+    sub1: 'La grâce invaincue et la vision de l’âme.',
+    sub2: 'Essai philosophique sur la lumière, la fidélité et le silence',
+    file: 'Odette_Cover_FR.jpg',
+    fontTitle: 'bold 116px Georgia, serif',
+    fontSub: 'italic 41px Georgia, serif'
+  },
+  he: {
+    author: 'מ ר ט ה   ו כ ט י נ ה',
+    title: 'א ו ד ט',
+    sub1: 'חן בלתי נשבר וראיית הנפש.',
+    sub2: 'מסה פילוסופית על אור, נאמנות ושתיקה',
+    file: 'Odette_Cover_HE.jpg',
+    fontTitle: 'bold 132px "Times New Roman", serif',
+    fontSub: '45px "Times New Roman", serif'
+  }
+};
+
+let current = 'ru';
+const c = document.getElementById('c'), ctx = c.getContext('2d');
+const W = 1600, H = 2560;
+
+function draw(lang) {
+  const d = data[lang];
+  ctx.clearRect(0, 0, W, H);
+
+  const bg = ctx.createRadialGradient(W/2, H*0.44, 80, W/2, H*0.44, 1350);
+  bg.addColorStop(0, '#162747');
+  bg.addColorStop(1, '#0b1528');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = '#c9a654'; ctx.lineWidth = 4;
+  ctx.strokeRect(86, 86, W - 172, H - 172);
+  ctx.strokeStyle = 'rgba(201, 166, 84, 0.55)'; ctx.lineWidth = 2;
+  ctx.strokeRect(114, 114, W - 228, H - 228);
+
+  ctx.fillStyle = '#d9bc75';
+  ctx.font = lang === 'he' ? '42px "Times New Roman", serif' : '38px Georgia, serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(d.author, W/2, 270);
+
+  ctx.save();
+  ctx.translate(W/2, 920);
+  ctx.strokeStyle = '#d9bc75'; ctx.fillStyle = '#d9bc75';
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(-140, 320); ctx.lineTo(140, 320);
+  ctx.moveTo(-95, 302); ctx.lineTo(95, 302);
+  ctx.moveTo(0, 302); ctx.lineTo(0, -180);
+  ctx.stroke();
+
+  ctx.beginPath(); ctx.arc(0, -196, 12, 0, Math.PI*2); ctx.fill();
+
+  const angle = -0.22, L = 330;
+  const lx = -Math.cos(angle)*L, ly = -165 - Math.sin(angle)*L;
+  const rx =  Math.cos(angle)*L, ry = -165 + Math.sin(angle)*L;
+
+  ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(rx, ry); ctx.stroke();
+
+  function pan(px, py) {
+    const drop = 210;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(px, py); ctx.lineTo(px - 105, py + drop);
+    ctx.moveTo(px, py); ctx.lineTo(px + 105, py + drop);
+    ctx.moveTo(px, py); ctx.lineTo(px, py + drop);
+    ctx.stroke();
+    ctx.lineWidth = 4.5;
+    ctx.beginPath(); ctx.arc(px, py + drop - 18, 112, 0.12*Math.PI, 0.88*Math.PI); ctx.stroke();
+    return { x: px, y: py + drop + 18 };
+  }
+
+  const lp = pan(lx, ly), rp = pan(rx, ry);
+
+  ctx.save();
+  ctx.translate(lp.x, lp.y - 25);
+  ctx.strokeStyle = '#fff8e7'; ctx.fillStyle = 'rgba(255, 248, 231, 0.24)'; ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(-85, 18); ctx.quadraticCurveTo(0, -15, 95, -52); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(95, -52); ctx.bezierCurveTo(55, -62, -10, -45, -55, 5); ctx.bezierCurveTo(-25, 15, 35, 2, 95, -52); ctx.fill(); ctx.stroke();
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(rp.x, rp.y - 12);
+  ctx.fillStyle = '#c9a654'; ctx.strokeStyle = '#f2d98d'; ctx.lineWidth = 2.5;
+  [[-65,-22,58,22],[-2,-22,62,22],[-45,-46,54,22],[12,-46,48,22],[-22,-68,50,20]].forEach(([x,y,w,h])=>{ ctx.fillRect(x,y,w,h); ctx.strokeRect(x,y,w,h); });
+  ctx.restore();
+  ctx.restore();
+
+  ctx.strokeStyle = '#c9a654'; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(W/2 - 220, 1560); ctx.lineTo(W/2 + 220, 1560); ctx.stroke();
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = d.fontTitle;
+  ctx.fillText(d.title, W/2, 1715);
+
+  ctx.fillStyle = '#e6dcc8';
+  ctx.font = d.fontSub;
+  ctx.fillText(d.sub1, W/2, 1825);
+  ctx.fillText(d.sub2, W/2, 1890);
+
+  ctx.beginPath(); ctx.moveTo(W/2 - 220, 1970); ctx.lineTo(W/2 + 220, 1970); ctx.stroke();
+
+  ctx.fillStyle = '#d9bc75';
+  ctx.font = '38px Georgia, serif';
+  ctx.fillText('2 0 2 6', W/2, 2380);
+}
+
+function setLang(l, el) {
+  current = l;
+  document.querySelectorAll('.lbtn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  draw(l);
+}
+
+document.getElementById('dl').onclick = () => {
+  const a = document.createElement('a');
+  a.download = data[current].file;
+  a.href = c.toDataURL('image/jpeg', 0.95);
+  a.click();
+};
+
+draw('ru');
+</script>
+</body>
+</html>
